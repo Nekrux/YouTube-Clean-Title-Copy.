@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube – Clean Title Copy
 // @namespace    kevin.userscripts
-// @version      2.1.0
+// @version      2.2.0
 // @description  Copia il titolo del video con feedback e supporto alla navigazione SPA.
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -29,13 +29,20 @@
   let button, path, timer, scheduled = false, navigating = false, lastURL = location.href, epoch = 0, busy = false;
   const videoId = () => location.pathname === '/watch' ? new URLSearchParams(location.search).get('v') : null;
   function cleanTitle(title) {
-    return title
-      .replace(
-        /\s*[\[(]\s*(?:(?:official\s+)?(?:(?:music|lyric|lyrics|live|performance)\s+)?(?:video|movie|film|audio|visualizer|visualiser)|official|lyrics|hd|4k|8k|1080p|720p)\s*[\])]/gi,
-        ''
-      )
-      .replace(/\s{2,}/g, ' ')
-      .trim();
+    const pattern = /\s*[\[(]\s*(?:(?:official|oficial|officiel|offizielle[rs]?)\s+)?(?:(?:music|musical|lyric|lyrics|live|performance)\s+)?(?:video|vídeo|movie|film|audio|visualizer|visualiser|videoclip|clip)(?:\s+(?:official|oficial|officiel|musical|offiziell))?(?:\s+(?:hd|4k|8k|1080p|720p))?|/i;
+
+    const suffix = /\s*(?:\(([^()]*)\)|\[([^\[\]]*)\])\s*$/;
+    const tags = /^(?:(?:official|oficial|officiel|offizielle[rs]?)\s+)?(?:(?:music|musical|lyric|lyrics|live|performance)\s+)?(?:video|vídeo|movie|film|audio|visualizer|visualiser|videoclip|clip)(?:\s+(?:official|oficial|officiel|musical|offiziell))?(?:\s+(?:hd|4k|8k|1080p|720p))?$|^(?:official|oficial|lyrics|hd|4k|8k|1080p|720p)$/i;
+
+    title = title.trim();
+
+    let match;
+    while ((match = title.match(suffix))) {
+      if (!tags.test((match[1] ?? match[2]).trim())) break;
+      title = title.slice(0, match.index).trim();
+    }
+
+    return title;
   }
   function target() {
     const id = videoId();
