@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube – Clean Title Copy
 // @namespace    kevin.userscripts
-// @version      2.0.0
+// @version      2.1.0
 // @description  Copia il titolo del video con feedback e supporto alla navigazione SPA.
 // @match        https://www.youtube.com/*
 // @run-at       document-start
@@ -28,6 +28,15 @@
   `);
   let button, path, timer, scheduled = false, navigating = false, lastURL = location.href, epoch = 0, busy = false;
   const videoId = () => location.pathname === '/watch' ? new URLSearchParams(location.search).get('v') : null;
+  function cleanTitle(title) {
+    return title
+      .replace(
+        /\s*[\[(]\s*(?:(?:official\s+)?(?:(?:music|lyric|lyrics|live|performance)\s+)?(?:video|movie|film|audio|visualizer|visualiser)|official|lyrics|hd|4k|8k|1080p|720p)\s*[\])]/gi,
+        ''
+      )
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
   function target() {
     const id = videoId();
     if (!id || navigating) return null;
@@ -38,7 +47,7 @@
         const node = h.querySelector('yt-formatted-string') || h;
         const clone = node.cloneNode(true);
         clone.querySelectorAll('button,svg,[hidden],[aria-hidden=true]').forEach(n => n.remove());
-        const title = clone.textContent.trim();
+        const title = cleanTitle(clone.textContent);
         if (title) return {h, title, id};
       }
     }
